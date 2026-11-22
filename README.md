@@ -2,6 +2,8 @@
 
 ![solid bank](solid-bank.png)
 
+# Solid Bank
+
 A React Native app backed by a Go modular monolith, integrating with a
 licensed BaaS partner (Brankas/Ayoconnect) rather than holding its own
 banking license. See `docs/` for the architecture decisions behind this
@@ -23,13 +25,14 @@ setup.
 apps/
   api/       Go modular monolith (cmd/server, internal/<module>)
   mobile/    React Native + TypeScript + NativeWind app
-infra/       docker-compose (Postgres + Traefik + api), deployment configs
+infra/       Podman Compose stack (Postgres + Traefik + api), deployment configs
 docs/        architecture notes
 ```
 
 ## Local development
 
-Prerequisites: Docker, Go 1.22+, Node 18+, `goose` CLI (`go install github.com/pressly/goose/v3/cmd/goose@latest`).
+Prerequisites: Podman 4.9+ with a Compose provider, Go 1.22+, Node 18+,
+`goose` CLI (`go install github.com/pressly/goose/v3/cmd/goose@latest`).
 
 ```bash
 # 1. Start Postgres + Traefik + the API
@@ -38,8 +41,8 @@ make dev
 # 2. In another terminal, run migrations
 make migrate-up
 
-# 3. Confirm the API is up
-curl http://localhost/health
+# 3. Confirm the API is up through Traefik
+curl http://localhost:8088/health
 
 # 4. Install and run the mobile app
 make mobile-install
@@ -47,7 +50,7 @@ cd apps/mobile && npm run ios   # or npm run android
 ```
 
 The API runs without auth-protected routes until `OIDC_ISSUER_URL` and
-`OIDC_CLIENT_ID` are set (see `infra/docker-compose.yml`) — wire these up
+`OIDC_CLIENT_ID` are set (see `infra/compose.yaml`) — wire these up
 once you have an Auth0 application (or self-hosted Keycloak) configured.
 
 The `internal/baas` package currently uses `MockClient`, an in-memory stand-in

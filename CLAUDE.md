@@ -18,21 +18,21 @@ deferred, not overlooked.
 apps/
   api/       Go modular monolith (cmd/server, internal/<module>)
   mobile/    React Native + TypeScript + NativeWind app
-infra/       docker-compose (Postgres + Traefik + api), deployment configs
+infra/       Podman Compose stack (Postgres + Traefik + api), deployment configs
 docs/        architecture notes
 ```
 
 ## Commands
 
 ```bash
-# Backend: start Postgres + Traefik + the API (Docker)
+# Backend: start Postgres + Traefik + the API (Podman)
 make dev
 
 # Run migrations (requires: go install github.com/pressly/goose/v3/cmd/goose@latest)
 make migrate-up
 make migrate-down
 
-# Run the API directly on host against dockerized Postgres
+# Run the API directly on host against the local Postgres container
 make api-run
 make api-build
 
@@ -54,7 +54,7 @@ listed. Don't assume `go test ./...` or a JS test command will find anything
 until tests are actually added.
 
 The API has no auth-protected routes until `OIDC_ISSUER_URL` and
-`OIDC_CLIENT_ID` are set (see `infra/docker-compose.yml`).
+`OIDC_CLIENT_ID` are set (see `infra/compose.yaml`).
 
 ## Backend architecture (`apps/api`)
 

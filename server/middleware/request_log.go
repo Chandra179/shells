@@ -1,0 +1,115 @@
+package middleware
+
+import (
+	"net/http"
+	"net/url"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"go.uber.org/zap"
+
+	"shells/config"
+)
+
+// RequestLog returns Gin middleware that logs one canonical line per HTTP
+// request. Level follows the response status (Info 2xx/3xx, Warn 4xx,
+// Error 5xx); a handler's c.Error(err) is attached for 4xx/5xx. Request
+// and response bodies are never logged. Only SafeErrorMessage metadata from
+// c.Error(err).SetMeta(...) may provide an error message. Details: docs/logging.md.
+func (d *dependencies) RequestLog(cfg config.RequestLogConfig) gin.HandlerFunc {
+	queryAllowlist := make(map[string]struct{}, len(cfg.QueryAllowlist))
+	for _, key := range cfg.QueryAllowlist {
+		queryAllowlist[key] = struct{}{}
+	}
+
+	return func(c *gin.Context) {
+		if slices.Contains(cfg.SkipPaths, c.Request.URL.Path) {
+			c.Next()
+			return
+		}
+
+		start := time.Now()
+		c.Next()
+
+		duration := time.Since(start)
+		status := c.Writer.Status()
+
+		route := c.FullPath()
+		if route == "" {
+			route = "<unmatched>"
+		}
+
+		fields := []zap.Field{
+			zap.String("method", c.Request.Method),
+			zap.String("path", route),
+			zap.Int("status", status),
+			zap.Int64("duration_ms", duration.Milliseconds()),
+		}
+
+		if reqID := GetRequestID(c.Request.Context()); reqID != "" {
+			fields = append(fields, zap.String("request_id", reqID))
+		}
+
+		if cfg.LogQuery {
+			if query := queryForLog(c.Request.URL.Query(), queryAllowlist); query != "" {
+				fields = append(fields, zap.String("query", query))
+			}
+		}
+
+		switch {
+		case status >= http.StatusInternalServerError:
+			d.logger.Error("request completed", withLastError(c, fields)...)
+		case status >= http.StatusBadRequest:
+			d.logger.Warn("request completed", withLastError(c, fields)...)
+		default:
+			d.logger.Info("request completed", fields...)
+		}
+	}
+}
+
+func queryForLog(query url.Values, allowlist map[string]struct{}) string {
+	filtered := make(url.Values)
+	for key, values := range query {
+		if _, allowed := allowlist[key]; !allowed {
+			continue
+		}
+
+		for _, value := range values {
+			if isSensitiveQueryKey(key) {
+				value = "[REDACTED]"
+			}
+			filtered.Add(key, value)
+		}
+	}
+
+	return filtered.Encode()
+}
+
+func isSensitiveQueryKey(key string) bool {
+	key = strings.ToLower(key)
+	for _, fragment := range []string{"auth", "code", "key", "password", "secret", "signature", "state", "token"} {
+		if strings.Contains(key, fragment) {
+			return true
+		}
+	}
+	return false
+}
+
+// SafeErrorMessage marks a reviewed, static message that may appear in request
+// logs. Never construct it from request values or an underlying error string.
+type SafeErrorMessage string
+
+// withLastError emits only explicitly approved metadata for the last error.
+// Unknown metadata and raw error strings are never logged.
+func withLastError(c *gin.Context, fields []zap.Field) []zap.Field {
+	if err := c.Errors.Last(); err != nil {
+		message := "request failed"
+		if safe, ok := err.Meta.(SafeErrorMessage); ok && safe != "" {
+			message = string(safe)
+		}
+		return append(fields, zap.String("error", message))
+	}
+	return fields
+}

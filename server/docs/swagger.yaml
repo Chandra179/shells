@@ -1,0 +1,46 @@
+definitions:
+  example.Example:
+    properties:
+      createdAt:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  example.createExampleRequest:
+    properties:
+      name:
+        type: string
+    required:
+    - name
+    type: object
+info:
+  contact: {}
+  description: Modular monolith API server
+  title: Shells API
+  version: 1.0.0
+paths:
+  /example:
+    post:
+      consumes:
+      - application/json
+      description: Creates and persists an example record
+      parameters:
+      - description: example payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/example.createExampleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/example.Example'
+      summary: Create example
+      tags:
+      - example
+swagger: "2.0"

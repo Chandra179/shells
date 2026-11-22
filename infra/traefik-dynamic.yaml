@@ -1,0 +1,10 @@
+http:
+  routers:
+    api:
+      rule: "PathPrefix(`/`)"
+      service: api
+  services:
+    api:
+      loadBalancer:
+        servers:
+          - url: http://api:8080
