@@ -1,8 +1,12 @@
 import React from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import "./src/theme/global.css"; // NativeWind picks up Tailwind classes via this
 
+import { loadDemo } from "./src/api/client";
+import { startDemo } from "./src/data/demo";
+import LoadingState from "./src/components/LoadingState";
+import ErrorState from "./src/components/ErrorState";
 import RootNavigator from "./src/navigation/RootNavigator";
 import ErrorBoundary from "./src/components/ErrorBoundary";
 
@@ -24,12 +28,17 @@ const queryClient = new QueryClient({
   },
 });
 
-// Kept intentionally thin: providers only. The route table lives in
-// src/navigation/RootNavigator.tsx and the screen-param types in
-// src/navigation/types.ts — this file used to hold all three, which made
-// every screen's type import reach across two or three "../" levels back
-// up to it (and get that reach-count wrong depending on how nested the
-// screen was, e.g. onboarding screens needing "../../../App").
+function DemoApp() {
+  const snapshot = useQuery({
+    queryKey: ["demo"],
+    queryFn: async () => startDemo(await loadDemo()),
+    refetchOnMount: false,
+  });
+  if (snapshot.isError) return <ErrorState onRetry={() => snapshot.refetch()} />;
+  if (snapshot.isPending) return <LoadingState />;
+  return <RootNavigator />;
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -39,7 +48,7 @@ export default function App() {
             See ErrorBoundary's own comment for what "Try again" does and
             doesn't reset. */}
         <ErrorBoundary>
-          <RootNavigator />
+          <DemoApp />
         </ErrorBoundary>
       </SafeAreaProvider>
     </QueryClientProvider>

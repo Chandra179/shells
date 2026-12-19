@@ -9,6 +9,7 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 	"go.uber.org/zap"
 
+	"shells/internal/demo"
 	"shells/middleware"
 )
 
@@ -52,6 +53,16 @@ func (d *dependencies) New() *gin.Engine {
 	}
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	r.POST("/example", d.example)
+
+	if d.demoEnabled {
+		api := r.Group("/api/v1")
+		for _, name := range []string{
+			"me", "account", "transactions", "pockets",
+			"beneficiaries", "funding-sources", "cards", "notifications",
+		} {
+			api.GET("/"+name, gin.WrapF(demo.Get(name)))
+		}
+	}
 
 	return r
 }

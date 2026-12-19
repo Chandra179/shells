@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="288" viewBox="0 0 768 288">
+  <rect width="768" height="288" rx="20" fill="#eef3fa"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#0f172a">
+    <g transform="translate(24 16)">
+      <rect width="224" height="256" rx="14" fill="white"/>
+      <defs><g id="shell"><rect width="32" height="32" rx="9" fill="#1D4ED8"/>
+  <g fill="none" stroke="white" stroke-width="4" stroke-linecap="round">
+    <path d="M16 23V7 M13 23 9.5 9 M19 23 22.5 9 M10 22 5 14 M22 22 27 14"/>
+  </g>
+  <path fill="white" d="M10 22H22L20 26H12Z"/></g></defs>
+      <text x="112" y="177">1  ·  Shell</text>
+      <rect x="16" y="196" width="192" height="44" rx="10" fill="#eef3fa"/>
+      <rect x="112" y="196" width="96" height="44" rx="10" fill="#27344a"/>
+      <use href="#shell" transform="translate(56 28) scale(3.5)"/>
+      <use href="#shell" transform="translate(32 202) scale(1)"/>
+      <use href="#shell" transform="translate(80 210) scale(0.5)"/>
+      <use href="#shell" transform="translate(128 202) scale(1)"/>
+      <use href="#shell" transform="translate(176 210) scale(0.5)"/>
+    </g>
+    <g transform="translate(272 16)">
+      <rect width="224" height="256" rx="14" fill="white"/>
+      <defs><g id="ribbon"><rect width="32" height="32" rx="9" fill="#0F172A"/>
+  <path fill="#78B9FF" d="M26 6H12L6 12V16L13 17V13L15 11H21Z"/>
+  <path fill="white" d="M6 12L26 16V20L20 26H6L11 21H18L19.5 19.5L6 16.8Z"/></g></defs>
+      <text x="112" y="177">2  ·  Ribbon S</text>
+      <rect x="16" y="196" width="192" height="44" rx="10" fill="#eef3fa"/>
+      <rect x="112" y="196" width="96" height="44" rx="10" fill="#27344a"/>
+      <use href="#ribbon" transform="translate(56 28) scale(3.5)"/>
+      <use href="#ribbon" transform="translate(32 202) scale(1)"/>
+      <use href="#ribbon" transform="translate(80 210) scale(0.5)"/>
+      <use href="#ribbon" transform="translate(128 202) scale(1)"/>
+      <use href="#ribbon" transform="translate(176 210) scale(0.5)"/>
+    </g>
+    <g transform="translate(520 16)">
+      <rect width="224" height="256" rx="14" fill="white"/>
+      <defs><g id="arch"><rect width="32" height="32" rx="16" fill="#1D4ED8"/>
+  <path fill="white" d="M6 23V16A10 10 0 0 1 26 16V23H21V16A5 5 0 0 0 11 16V23Z"/>
+  <rect x="14" y="14" width="4" height="9" rx="2" fill="#B9E5FF"/></g></defs>
+      <text x="112" y="177">3  ·  Vault</text>
+      <rect x="16" y="196" width="192" height="44" rx="10" fill="#eef3fa"/>
+      <rect x="112" y="196" width="96" height="44" rx="10" fill="#27344a"/>
+      <use href="#arch" transform="translate(56 28) scale(3.5)"/>
+      <use href="#arch" transform="translate(32 202) scale(1)"/>
+      <use href="#arch" transform="translate(80 210) scale(0.5)"/>
+      <use href="#arch" transform="translate(128 202) scale(1)"/>
+      <use href="#arch" transform="translate(176 210) scale(0.5)"/>
+    </g>
+  </g>
+</svg>

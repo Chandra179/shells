@@ -1,0 +1,6 @@
+.env*
+bin
+badger
+*.db*
+vendor
+*.log

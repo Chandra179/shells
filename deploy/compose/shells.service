@@ -1,0 +1,17 @@
+[Unit]
+Description=Shells private demo API and web frontend
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=%h/work/shells
+ExecStart=%h/work/shells/deploy/compose/production up -d --no-build
+ExecStop=%h/work/shells/deploy/compose/production down
+TimeoutStartSec=180
+TimeoutStopSec=90
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "notif_1",
+    "category": "transaction",
+    "title": "Salary received",
+    "message": "Rp 6.500.000 from Acme Co. landed in your main balance.",
+    "occurredAt": -100800000,
+    "read": false
+  },
+  {
+    "id": "notif_3",
+    "category": "security",
+    "title": "New sign-in detected",
+    "message": "Your account was accessed from a new device. Wasn't you? Review it in Security.",
+    "occurredAt": -259200000,
+    "read": true
+  },
+  {
+    "id": "notif_4",
+    "category": "promo",
+    "title": "Zero-fee QRIS all week",
+    "message": "Scan-to-pay with no transaction fee through Sunday.",
+    "occurredAt": -432000000,
+    "read": true
+  }
+]

@@ -14,6 +14,32 @@ import (
 	"shells/router"
 )
 
+func TestDemoRoutesAreOptInAndReadOnly(t *testing.T) {
+	for _, enabled := range []bool{false, true} {
+		engine := router.NewDependencies(&router.DependenciesConfig{
+			Logger:      zap.NewNop(),
+			Example:     func(*gin.Context) {},
+			DemoEnabled: enabled,
+		}).New()
+		for _, name := range []string{
+			"me", "account", "transactions", "pockets",
+			"beneficiaries", "funding-sources", "cards", "notifications",
+		} {
+			for _, method := range []string{http.MethodGet, http.MethodPost} {
+				want := http.StatusNotFound
+				if enabled && method == http.MethodGet {
+					want = http.StatusOK
+				}
+				w := httptest.NewRecorder()
+				engine.ServeHTTP(w, httptest.NewRequest(method, "/api/v1/"+name, nil))
+				if w.Code != want {
+					t.Errorf("demo=%t %s %s: got %d, want %d", enabled, method, name, w.Code, want)
+				}
+			}
+		}
+	}
+}
+
 func TestRecoveryKeepsPanicAndHeadersOutOfLogs(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	var defaultRecoveryOutput bytes.Buffer

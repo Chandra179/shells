@@ -91,6 +91,7 @@ func runHTTPServer(ctx context.Context, cfg *config.Config, appEnvironment strin
 
 	var draining atomic.Bool
 	routerDeps := router.NewDependencies(&router.DependenciesConfig{
+		DemoEnabled:      os.Getenv("ENABLE_MOCK_API") == "true",
 		Logger:           appLogger,
 		RequestLog:       mdlw.RequestLog(cfg.Middleware.RequestLog),
 		RequestBodyLimit: middleware.RequestBodyLimit(cfg.HTTP.MaxBodySizeInBytes),

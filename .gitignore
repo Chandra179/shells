@@ -17,3 +17,7 @@ Thumbs.db
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Shells development stores
+/server/shells.db*
+/server/badger/

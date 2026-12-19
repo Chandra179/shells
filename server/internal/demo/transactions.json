@@ -1,0 +1,58 @@
+[
+  {
+    "id": "tx_1",
+    "name": "Kopi Kenangan",
+    "occurredAt": -10800000,
+    "amountMinor": -3200000,
+    "category": "Food & Drink"
+  },
+  {
+    "id": "tx_2",
+    "name": "Salary — Acme Co.",
+    "occurredAt": -100800000,
+    "amountMinor": 650000000,
+    "category": "Income"
+  },
+  {
+    "id": "tx_3",
+    "name": "Transfer to Pockets",
+    "occurredAt": -100920000,
+    "amountMinor": -50000000,
+    "category": "Savings"
+  },
+  {
+    "id": "tx_4",
+    "name": "Indomaret",
+    "occurredAt": -172800000,
+    "amountMinor": -8500000,
+    "category": "Groceries"
+  },
+  {
+    "id": "tx_5",
+    "name": "Netflix",
+    "occurredAt": -259200000,
+    "amountMinor": -18600000,
+    "category": "Subscriptions"
+  },
+  {
+    "id": "tx_6",
+    "name": "Grab",
+    "occurredAt": -345600000,
+    "amountMinor": -3200000,
+    "category": "Transport"
+  },
+  {
+    "id": "tx_7",
+    "name": "Warung Nasi Padang",
+    "occurredAt": -432000000,
+    "amountMinor": -4500000,
+    "category": "Food & Drink"
+  },
+  {
+    "id": "tx_8",
+    "name": "PLN — Electricity",
+    "occurredAt": -518400000,
+    "amountMinor": -22000000,
+    "category": "Bills"
+  }
+]

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="258" viewBox="0 0 768 258">
+  <rect width="768" height="258" fill="white"/>
+  <path stroke="#E2E8F0" d="M256 30V228M512 30V228"/>
+  <g transform="translate(0 0)" fill="#1D4ED8">
+    <path transform="translate(64 16) scale(2)" d="M8 34C8 19 21 8 42 8Q56 8 56 22C56 43 45 56 30 56C17 56 8 47 8 34Z"/>
+    <text x="128" y="170" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0F172A">1 · Pebble</text>
+    <path transform="translate(96 192) scale(.5)" d="M8 34C8 19 21 8 42 8Q56 8 56 22C56 43 45 56 30 56C17 56 8 47 8 34Z"/>
+    <path transform="translate(144 200) scale(.25)" d="M8 34C8 19 21 8 42 8Q56 8 56 22C56 43 45 56 30 56C17 56 8 47 8 34Z"/>
+  </g>
+  <g transform="translate(256 0)" fill="#1D4ED8">
+    <path transform="translate(64 16) scale(2)" d="M28 10Q32 4 36 10Q42 22 54 28Q60 32 54 36Q42 42 36 54Q32 60 28 54Q22 42 10 36Q4 32 10 28Q22 22 28 10Z"/>
+    <text x="128" y="170" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0F172A">2 · Pinch</text>
+    <path transform="translate(96 192) scale(.5)" d="M28 10Q32 4 36 10Q42 22 54 28Q60 32 54 36Q42 42 36 54Q32 60 28 54Q22 42 10 36Q4 32 10 28Q22 22 28 10Z"/>
+    <path transform="translate(144 200) scale(.25)" d="M28 10Q32 4 36 10Q42 22 54 28Q60 32 54 36Q42 42 36 54Q32 60 28 54Q22 42 10 36Q4 32 10 28Q22 22 28 10Z"/>
+  </g>
+  <g transform="translate(512 0)" fill="#1D4ED8">
+    <path transform="translate(64 16) scale(2)" d="M7 48L22 17Q25 10 33 10H53Q60 10 57 16L42 47Q39 54 31 54H11Q4 54 7 48Z"/>
+    <text x="128" y="170" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0F172A">3 · Drift</text>
+    <path transform="translate(96 192) scale(.5)" d="M7 48L22 17Q25 10 33 10H53Q60 10 57 16L42 47Q39 54 31 54H11Q4 54 7 48Z"/>
+    <path transform="translate(144 200) scale(.25)" d="M7 48L22 17Q25 10 33 10H53Q60 10 57 16L42 47Q39 54 31 54H11Q4 54 7 48Z"/>
+  </g>
+</svg>

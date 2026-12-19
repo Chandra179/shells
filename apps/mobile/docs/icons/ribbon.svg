@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Solid Bank · Ribbon S</title>
+  <rect width="32" height="32" rx="9" fill="#0F172A"/>
+  <path fill="#78B9FF" d="M26 6H12L6 12V16L13 17V13L15 11H21Z"/>
+  <path fill="white" d="M6 12L26 16V20L20 26H6L11 21H18L19.5 19.5L6 16.8Z"/>
+</svg>

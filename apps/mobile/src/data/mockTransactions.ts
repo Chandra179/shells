@@ -1,49 +1,21 @@
+import { demo } from "./demo";
 import type { Transaction } from "./types";
 import { formatRelativeDate } from "@/utils/relativeDate";
 
 const DAY = 24 * 60 * 60 * 1000;
-const HOUR = 60 * 60 * 1000;
-// Captured once at module load rather than per-call — these are mock
-// "when did this happen" timestamps, not something that should shift
-// mid-session every time a screen re-renders.
-const NOW = Date.now();
 
 // Raw shape stores a real timestamp instead of a hand-written label — see
 // utils/relativeDate.ts. dateLabel is computed from it below, once, so
 // Home's recent list and PocketDetail's history both render through the
 // same formatting logic instead of two independently hardcoded styles
 // ("Today, 09:41" vs "3 days ago") drifting apart.
-type RawTransaction = Omit<Transaction, "dateLabel"> & { occurredAt: number };
+export type RawTransaction = Omit<Transaction, "dateLabel"> & { occurredAt: number };
 
-// A few more entries than before, spread across the last couple weeks and
-// tagged with `category` — enough for SpendingInsightsScreen's breakdown to
-// show more than one or two categories. HomeScreen only previews the first
-// 3 (still the "recent" list it always was); this full list is what
-// TransactionsScreen and the insights breakdown both read from.
-const RECENT_TRANSACTIONS: RawTransaction[] = [
-  { id: "tx_1", name: "Kopi Kenangan", occurredAt: NOW - 3 * HOUR, amountMinor: -3_200_000, category: "Food & Drink" },
-  { id: "tx_2", name: "Salary — Acme Co.", occurredAt: NOW - DAY - 4 * HOUR, amountMinor: 650_000_000, category: "Income" },
-  { id: "tx_3", name: "Transfer to Pockets", occurredAt: NOW - DAY - 4 * HOUR - 2 * 60 * 1000, amountMinor: -50_000_000, category: "Savings" },
-  { id: "tx_4", name: "Indomaret", occurredAt: NOW - 2 * DAY, amountMinor: -8_500_000, category: "Groceries" },
-  { id: "tx_5", name: "Netflix", occurredAt: NOW - 3 * DAY, amountMinor: -18_600_000, category: "Subscriptions" },
-  { id: "tx_6", name: "Grab", occurredAt: NOW - 4 * DAY, amountMinor: -3_200_000, category: "Transport" },
-  { id: "tx_7", name: "Warung Nasi Padang", occurredAt: NOW - 5 * DAY, amountMinor: -4_500_000, category: "Food & Drink" },
-  { id: "tx_8", name: "PLN — Electricity", occurredAt: NOW - 6 * DAY, amountMinor: -22_000_000, category: "Bills" },
-];
-
-// Keyed by pocket id, and deliberately real per-pocket data rather than one
-// shared list. PocketDetailScreen previously rendered the same hardcoded
-// MOCK_HISTORY array regardless of which pocket you navigated to — so
-// Bali Trip and New Laptop silently showed Emergency Fund's transactions.
-// pocket_2/pocket_3 are left empty here rather than copying pocket_1's
-// three entries, which also makes PocketDetailScreen's EmptyState actually
-// reachable by visiting either of them (it wasn't before: every pocket had
-// "history").
 const POCKET_HISTORY: Record<string, RawTransaction[]> = {
   pocket_1: [
-    { id: "h1", name: "Transfer from Main", occurredAt: NOW - 3 * DAY, amountMinor: 50_000_000 },
-    { id: "h2", name: "Auto-save (weekly)", occurredAt: NOW - 7 * DAY, amountMinor: 20_000_000 },
-    { id: "h3", name: "Withdraw to Main", occurredAt: NOW - 14 * DAY, amountMinor: -15_000_000 },
+    { id: "h1", name: "Transfer from Main", occurredAt: Date.now() - 3 * DAY, amountMinor: 50_000_000 },
+    { id: "h2", name: "Auto-save (weekly)", occurredAt: Date.now() - 7 * DAY, amountMinor: 20_000_000 },
+    { id: "h3", name: "Withdraw to Main", occurredAt: Date.now() - 14 * DAY, amountMinor: -15_000_000 },
   ],
   pocket_2: [],
   pocket_3: [],
@@ -55,7 +27,7 @@ function withLabel(tx: RawTransaction): Transaction {
 }
 
 export function listRecentTransactions(): Transaction[] {
-  return RECENT_TRANSACTIONS.map(withLabel);
+  return demo.transactions.map(withLabel);
 }
 
 let nextMainHistorySeq = 1;
@@ -68,7 +40,7 @@ let nextMainHistorySeq = 1;
 // is already ordered newest-first.
 export function recordTransaction(name: string, amountMinor: number, category?: string): void {
   const entry: RawTransaction = { id: `tx_m${nextMainHistorySeq++}`, name, occurredAt: Date.now(), amountMinor, category };
-  RECENT_TRANSACTIONS.unshift(entry);
+  demo.transactions.unshift(entry);
 }
 
 export function listPocketTransactions(pocketId: string): Transaction[] {
@@ -88,22 +60,22 @@ let nextHistorySeq = 1;
 // record of the same event rather than the only record of it).
 export function recordPocketTransaction(pocketId: string, name: string, amountMinor: number): void {
   const entry: RawTransaction = { id: `hb_${nextHistorySeq++}`, name, occurredAt: Date.now(), amountMinor };
-  if (!POCKET_HISTORY[pocketId]) POCKET_HISTORY[pocketId] = [];
+  POCKET_HISTORY[pocketId] ??= [];
   POCKET_HISTORY[pocketId].unshift(entry);
 }
 
 export type CategoryBreakdown = { category: string; totalMinor: number; count: number };
 
-// Backs SpendingInsightsScreen. Only looks at RECENT_TRANSACTIONS (the main
+// Backs SpendingInsightsScreen. Only looks at demo.transactions (the main
 // account's activity, not per-pocket history) and only groups outgoing
 // (negative) amounts — "Income" and "Savings" transfers aren't spending.
 // `periodDays` filters to a trailing window rather than "all time," since a
 // budgeting view is normally scoped to "this month," not the account's
 // entire history.
 export function getCategoryBreakdown(periodDays = 30): CategoryBreakdown[] {
-  const since = NOW - periodDays * DAY;
+  const since = Date.now() - periodDays * DAY;
   const totals = new Map<string, { totalMinor: number; count: number }>();
-  for (const tx of RECENT_TRANSACTIONS) {
+  for (const tx of demo.transactions) {
     if (tx.amountMinor >= 0) continue; // not spending
     if (tx.occurredAt < since) continue;
     if (tx.category === "Savings") continue; // moving money to a pocket isn't "spending" it

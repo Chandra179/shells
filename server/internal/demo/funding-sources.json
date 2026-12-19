@@ -1,0 +1,32 @@
+[
+  {
+    "id": "src_bank",
+    "name": "Linked Bank Account",
+    "subtitle": "BCA •••• 4821",
+    "kind": "bank"
+  },
+  {
+    "id": "src_card",
+    "name": "Debit Card",
+    "subtitle": "Visa •••• 8842",
+    "kind": "card"
+  },
+  {
+    "id": "src_gopay",
+    "name": "GoPay",
+    "subtitle": "e-wallet · •62812••••678",
+    "kind": "ewallet"
+  },
+  {
+    "id": "src_ovo",
+    "name": "OVO",
+    "subtitle": "e-wallet · •62812••••678",
+    "kind": "ewallet"
+  },
+  {
+    "id": "src_dana",
+    "name": "DANA",
+    "subtitle": "e-wallet · •62812••••678",
+    "kind": "ewallet"
+  }
+]

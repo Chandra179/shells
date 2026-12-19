@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+check() {
+    echo "Checking Shells $1"
+    curl -fsS --max-time 5 --retry 12 --retry-delay 2 --retry-all-errors \
+        --retry-max-time 45 -o /dev/null "http://127.0.0.1:$1"
+}
+check 3300/
+check 3300/favicon.svg
+check 8300/ready
+for resource in me account transactions pockets beneficiaries funding-sources cards notifications; do
+    check "8300/api/v1/$resource"
+done

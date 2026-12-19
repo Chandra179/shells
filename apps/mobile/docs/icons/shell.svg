@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Solid Bank · Shell</title>
+  <rect width="32" height="32" rx="9" fill="#1D4ED8"/>
+  <g fill="none" stroke="white" stroke-width="4" stroke-linecap="round">
+    <path d="M16 23V7 M13 23 9.5 9 M19 23 22.5 9 M10 22 5 14 M22 22 27 14"/>
+  </g>
+  <path fill="white" d="M10 22H22L20 26H12Z"/>
+</svg>

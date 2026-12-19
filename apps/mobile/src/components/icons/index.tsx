@@ -11,6 +11,14 @@ export type IconProps = {
 
 const base = (size: number) => ({ width: size, height: size, viewBox: "0 0 24 24" });
 
+export function IconPebble({ size = 24, color = "#000" }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 64 64">
+      <Path d="M8 34C8 19 21 8 42 8Q56 8 56 22C56 43 45 56 30 56C17 56 8 47 8 34Z" fill={color} />
+    </Svg>
+  );
+}
+
 export function IconPlus({ size = 24, color = "#000" }: IconProps) {
   return (
     <Svg {...base(size)} fill="none">

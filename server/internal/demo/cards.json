@@ -1,0 +1,12 @@
+[
+  {
+    "id": "card_1",
+    "label": "Solid Debit",
+    "network": "Visa",
+    "last4": "8842",
+    "expiry": "09/29",
+    "holderName": "Jack",
+    "frozen": false,
+    "fundingSourceId": "src_card"
+  }
+]

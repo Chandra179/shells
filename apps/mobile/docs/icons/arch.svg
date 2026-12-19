@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Solid Bank · Vault</title>
+  <rect width="32" height="32" rx="16" fill="#1D4ED8"/>
+  <path fill="white" d="M6 23V16A10 10 0 0 1 26 16V23H21V16A5 5 0 0 0 11 16V23Z"/>
+  <rect x="14" y="14" width="4" height="9" rx="2" fill="#B9E5FF"/>
+</svg>

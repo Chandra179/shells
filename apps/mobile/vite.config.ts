@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 // Some RN-ecosystem packages (react-native-svg's vendored PEG.js/Peggy
@@ -49,10 +49,9 @@ function fixDeepCjsExports(): Plugin {
 }
 
 export default defineConfig({
-  // react-native-dotenv exposes .env vars as the "API_" prefix (unprefixed
-  // in .env) via the "@env" module under Metro; mirror that here so the
-  // same .env file works for both.
-  envPrefix: ["VITE_", "API_"],
+  server: {
+    proxy: { "/api": loadEnv("development", process.cwd(), "API_").API_BASE_URL || "http://127.0.0.1:8080" },
+  },
   plugins: [
     fixDeepCjsExports(),
     react({

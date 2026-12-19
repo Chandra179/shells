@@ -5,7 +5,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "@/navigation/types";
 
 import { colors } from "../../theme/colors";
-import { IconPocket } from "../../components/icons";
+import { IconPebble } from "../../components/icons";
 import Button from "../../components/Button";
 import { useTranslation } from "@/i18n";
 
@@ -23,9 +23,7 @@ export default function WelcomeScreen({ navigation }: Props) {
   return (
     <SafeAreaView className="flex-1 bg-brand-700 px-6" edges={["top", "bottom"]}>
       <View className="flex-1 items-center justify-center" style={{ gap: 16 }}>
-        <View className="h-20 w-20 items-center justify-center rounded-3xl bg-white/15">
-          <IconPocket size={36} color={colors.neutral0} />
-        </View>
+        <IconPebble size={80} color={colors.neutral0} />
         <Text className="text-3xl font-bold text-white">{t("welcome.appName")}</Text>
         <Text className="max-w-[260px] text-center text-label text-brand-50">{t("welcome.tagline")}</Text>
       </View>

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../.."
+[ "$PWD" = "$HOME/work/shells" ] || { echo "Expected $HOME/work/shells" >&2; exit 1; }
+[ "$(id -u)" != 0 ] || { echo "Run as the deployment user" >&2; exit 1; }
+deploy/compose/production build web
+deploy/compose/production build api
+install -Dm644 deploy/compose/shells.service "$HOME/.config/systemd/user/shells.service"
+systemctl --user daemon-reload
+systemctl --user enable shells.service
+systemctl --user restart shells.service
+exec sh deploy/compose/check-service

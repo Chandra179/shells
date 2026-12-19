@@ -1,4 +1,4 @@
-.PHONY: dev migrate-up migrate-down api-run api-build mobile-install mobile-web run
+.PHONY: server-run dev migrate-up migrate-down api-run api-build mobile-install mobile-web run
 
 # Override COMPOSE_FILE or DATABASE_URL on the make command line if needed.
 COMPOSE_FILE ?= infra/compose.yaml
@@ -29,9 +29,12 @@ mobile-install:
 mobile-web:
 	cd apps/mobile && npm run web
 
-# Run the API and the mobile app together. Ctrl-C stops both.
+server-run:
+	cd server && APP_ENVIRONMENT=dev ENABLE_MOCK_API=true go run ./cmd/shells
+
+# Run the demo server and the mobile app together. Ctrl-C stops both.
 run:
 	@trap 'kill 0' EXIT; \
-	$(MAKE) api-run & \
+	$(MAKE) server-run & \
 	$(MAKE) mobile-web & \
 	wait

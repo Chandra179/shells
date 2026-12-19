@@ -1,16 +1,5 @@
-// React Query layer over the mock data repository (@/data). Replaces the
-// old useRefreshOnFocus pattern (see hooks/useRefreshOnFocus.ts, kept for
-// reference but no longer used by any screen) — instead of every screen
-// blindly re-running every one of its own reads on every navigation focus,
-// reads go through a shared cache keyed by resource, and a mutation site
-// invalidates that cache once, right after its write.
-//
-// Every read function here is still synchronous under the hood (this is a
-// mock layer, not a real API) — React Query is used for the caching/
-// invalidation model regardless, since that's the actual thing this file
-// exists to fix, not the presence or absence of real network latency. When
-// these mock functions become real `fetch` calls, the query hooks below
-// don't need to change shape at all, which is the point.
+// Cache views of the session snapshot. Invalidating these keys must never
+// fetch the original server fixture again, or local edits would be lost.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getAccountSummary,
@@ -25,11 +14,6 @@ import {
   getCategoryBreakdown,
 } from "./index";
 
-// Namespaced under "data" so a future real API's own React Query usage
-// (once these become fetch calls) doesn't collide with keys this mock
-// layer already claimed, and so useInvalidateData's broad
-// invalidateQueries({ queryKey: ["data"] }) call has one common prefix to
-// match against.
 export const queryKeys = {
   account: ["data", "account"] as const,
   pockets: ["data", "pockets"] as const,

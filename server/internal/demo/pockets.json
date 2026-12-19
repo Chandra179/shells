@@ -1,0 +1,51 @@
+[
+  {
+    "id": "pocket_1",
+    "name": "Emergency Fund",
+    "savedMinor": 240000000,
+    "targetMinor": 500000000,
+    "createdAt": -5184000000,
+    "targetDate": 2592000000
+  },
+  {
+    "id": "pocket_2",
+    "name": "Bali Trip",
+    "savedMinor": 185000000,
+    "targetMinor": 600000000,
+    "autoSaveMinor": 10000000,
+    "createdAt": -2592000000,
+    "targetDate": 1296000000
+  },
+  {
+    "id": "pocket_3",
+    "name": "New Laptop",
+    "savedMinor": 420000000,
+    "targetMinor": 1200000000,
+    "createdAt": -1728000000
+  },
+  {
+    "id": "pocket_4",
+    "name": "Co-working Space",
+    "savedMinor": 90000000,
+    "targetMinor": 150000000,
+    "createdAt": -864000000,
+    "targetDate": 432000000,
+    "participants": [
+      {
+        "id": "you",
+        "name": "You",
+        "contributedMinor": 50000000
+      },
+      {
+        "id": "p_rani",
+        "name": "Rani",
+        "contributedMinor": 25000000
+      },
+      {
+        "id": "p_deni",
+        "name": "Deni",
+        "contributedMinor": 15000000
+      }
+    ]
+  }
+]

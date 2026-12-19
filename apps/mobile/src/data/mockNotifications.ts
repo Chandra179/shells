@@ -1,9 +1,9 @@
+import { demo } from "./demo";
 import { formatRelativeDate } from "@/utils/relativeDate";
 import { listPockets } from "./mockPockets";
 import { getPocketPaceStatus } from "@/utils/pocketPacing";
 
 const DAY = 24 * 60 * 60 * 1000;
-const HOUR = 60 * 60 * 1000;
 const NOW = Date.now();
 
 export type NotificationCategory = "transaction" | "security" | "promo" | "pocket";
@@ -16,38 +16,6 @@ export type Notification = {
   occurredAt: number;
   read: boolean;
 };
-
-// Same "captured once, not regenerated per-call" shape as mockTransactions —
-// these are mock timestamps, not something that should drift every render.
-// The pocket-progress notification that used to live here as a hand-written
-// example ("Bali Trip is 31% funded") is generated instead — see
-// generatePocketNotifications below.
-const NOTIFICATIONS: Notification[] = [
-  {
-    id: "notif_1",
-    category: "transaction",
-    title: "Salary received",
-    message: "Rp 6.500.000 from Acme Co. landed in your main balance.",
-    occurredAt: NOW - DAY - 4 * HOUR,
-    read: false,
-  },
-  {
-    id: "notif_3",
-    category: "security",
-    title: "New sign-in detected",
-    message: "Your account was accessed from a new device. Wasn't you? Review it in Security.",
-    occurredAt: NOW - 3 * DAY,
-    read: true,
-  },
-  {
-    id: "notif_4",
-    category: "promo",
-    title: "Zero-fee QRIS all week",
-    message: "Scan-to-pay with no transaction fee through Sunday.",
-    occurredAt: NOW - 5 * DAY,
-    read: true,
-  },
-];
 
 // Read-state for generated notifications can't live on the notification
 // object itself (generatePocketNotifications rebuilds that object fresh on
@@ -95,7 +63,7 @@ function generatePocketNotifications(): Notification[] {
 }
 
 export function listNotifications(): (Notification & { dateLabel: string })[] {
-  const all = [...NOTIFICATIONS, ...generatePocketNotifications()].sort((a, b) => b.occurredAt - a.occurredAt);
+  const all = [...demo.notifications, ...generatePocketNotifications()].sort((a, b) => b.occurredAt - a.occurredAt);
   return all.map((n) => ({ ...n, dateLabel: formatRelativeDate(n.occurredAt) }));
 }
 
@@ -113,6 +81,6 @@ export function markNotificationRead(id: string): void {
     READ_POCKET_NOTIF_IDS.add(id);
     return;
   }
-  const notif = NOTIFICATIONS.find((n) => n.id === id);
+  const notif = demo.notifications.find((n) => n.id === id);
   if (notif) notif.read = true;
 }

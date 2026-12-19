@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Solid Bank Pebble</title>
+  <style>
+    path { fill: #1d4ed8 }
+    @media (prefers-color-scheme: dark) { path { fill: #eef6ff } }
+  </style>
+  <path d="M8 34C8 19 21 8 42 8Q56 8 56 22C56 43 45 56 30 56C17 56 8 47 8 34Z"/>
+</svg>

@@ -1,12 +1,8 @@
+import { demo } from "./demo";
 import type { AccountSummary } from "./types";
 
-const ACCOUNT_SUMMARY: AccountSummary = {
-  balanceMinor: 824_050_000, // Rp 8.240.500
-  accountMask: "•••• 4821",
-};
-
 export function getAccountSummary(): AccountSummary {
-  return ACCOUNT_SUMMARY;
+  return demo.account;
 }
 
 // Backs VerifyPinScreen's submit() — previously nothing touched this at
@@ -17,6 +13,6 @@ export function getAccountSummary(): AccountSummary {
 // since AmountEntryScreen already caps Transfer at the available balance
 // client-side (a real backend would be the actual source of truth here).
 export function adjustAccountBalance(deltaMinor: number): AccountSummary {
-  ACCOUNT_SUMMARY.balanceMinor += deltaMinor;
-  return ACCOUNT_SUMMARY;
+  demo.account.balanceMinor += deltaMinor;
+  return demo.account;
 }
