@@ -22,7 +22,7 @@ case "${0##*/} $*" in
     "systemctl --user is-active"*) test -f "$HOME/cached" ;;
     "systemctl "*|"podman tag "*) ;;
     "curl "*8400/api/v1/me) echo "${STATUS:-200}" ;;
-    "curl "*8400/*|"curl "*3300/*) echo 200 ;;
+    "curl "*--retry-all-errors*8400/*|"curl "*--retry-all-errors*3300/*) echo 200 ;;
     *) exit 1 ;;
 esac
 EOF

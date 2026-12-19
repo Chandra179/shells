@@ -3,7 +3,7 @@ set -eu
 check() {
     echo "Checking Shells $1"
     status=$(curl -q --noproxy '*' -sS --max-time 5 --retry 12 --retry-delay 2 \
-        --retry-connrefused --retry-max-time 45 -o /dev/null -w '%{http_code}' \
+        --retry-all-errors --retry-max-time 45 -o /dev/null -w '%{http_code}' \
         "http://127.0.0.1:$1")
     [ "$status" = 200 ] || { echo "Shells $1 returned HTTP $status" >&2; exit 1; }
 }
