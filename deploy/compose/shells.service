@@ -1,6 +1,7 @@
 [Unit]
 Description=Shells private demo API and web frontend
-StartLimitIntervalSec=0
+StartLimitIntervalSec=600
+StartLimitBurst=3
 
 [Service]
 Type=oneshot

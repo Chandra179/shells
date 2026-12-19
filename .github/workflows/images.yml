@@ -1,0 +1,58 @@
+name: Shells images
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: shells-images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  images:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      packages: write
+    env:
+      API: ghcr.io/chandra179/shells-api:${{ github.sha }}
+      WEB: ghcr.io/chandra179/shells-web:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sh deploy/compose/test-deploy
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: server
+          file: infra/Dockerfile.server
+          tags: ${{ env.API }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          load: true
+          cache-from: type=gha,scope=shells-api
+          cache-to: type=gha,scope=shells-api,mode=max
+      - uses: docker/build-push-action@v6
+        with:
+          context: apps/mobile
+          file: apps/mobile/Containerfile
+          tags: ${{ env.WEB }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          load: true
+          cache-from: type=gha,scope=shells-web
+          cache-to: type=gha,scope=shells-web,mode=max
+      - name: Test the pair before publishing
+        run: |
+          docker tag "$API" localhost/shells_api:latest
+          docker tag "$WEB" localhost/shells_web:latest
+          docker compose -p shells -f deploy/compose/compose.yaml up -d --no-build --pull never
+          sh deploy/compose/check-service
+      - name: Publish tested images
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$WEB"
+          docker push "$API"

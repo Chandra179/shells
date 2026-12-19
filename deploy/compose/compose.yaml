@@ -1,10 +1,9 @@
 services:
   api:
-    build:
-      context: ../../server
-      dockerfile: ../infra/Dockerfile.server
+    image: localhost/shells_api:latest
+    cpus: "0.75"
     ports:
-      - "127.0.0.1:8300:8080"
+      - "127.0.0.1:8400:8080"
     environment:
       APP_ENVIRONMENT: prd
       ENABLE_MOCK_API: "true"
@@ -12,13 +11,12 @@ services:
       BADGER_DIR: /data/badger
     volumes:
       - data:/data
-    restart: unless-stopped
+    restart: "on-failure:5"
   web:
-    build:
-      context: ../../apps/mobile
-      dockerfile: Containerfile
+    image: localhost/shells_web:latest
+    cpus: "0.25"
     ports:
       - "127.0.0.1:3300:8080"
-    restart: unless-stopped
+    restart: "on-failure:5"
 volumes:
   data: {}

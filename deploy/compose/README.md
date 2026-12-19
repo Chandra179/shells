@@ -2,7 +2,7 @@
 
 The web build and Go API run under the deployment user's rootless Podman service.
 The shared Caddy listener on `127.0.0.1:8080` forwards `/api/v1/*` with the full
-path to port 8300 and serves the web app through port 3300. Both ports bind to
+path to port 8400 and serves the web app through port 3300. Jobs owns 8300. Both Shells ports bind to
 loopback. The API uses `APP_ENVIRONMENT=prd` and `ENABLE_MOCK_API=true`.
 The named volume holds the server's SQLite and Badger files. Mock data still
 resets on reload. Use fictional details for onboarding.
@@ -10,8 +10,16 @@ resets on reload. Use fictional details for onboarding.
 ## Install on the existing VPS
 
 Run from the deployment account with both updated checkouts in `~/work`.
-The installer builds both images before switching the user service and
-checks the web app, favicon, readiness and all eight API routes.
+GitHub Actions builds the API and web images on main, checks both together
+and publishes them to GHCR tagged with the Git commit. The installer only
+pulls missing images and verifies both revision labels before switching.
+If the same pair is running, retries only repeat the health checks.
+
+For private packages, grant the deployment account read access to both
+packages and authenticate once with a read-only package token using
+`podman login --authfile "$HOME/.config/containers/auth.json" ghcr.io`.
+Keep the auth file private. A missing image or failed login leaves the
+running service alone. The shared runner retries with backoff.
 
 ```sh
 cd ~/work/shells

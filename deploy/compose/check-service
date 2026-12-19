@@ -2,12 +2,14 @@
 set -eu
 check() {
     echo "Checking Shells $1"
-    curl -fsS --max-time 5 --retry 12 --retry-delay 2 --retry-all-errors \
-        --retry-max-time 45 -o /dev/null "http://127.0.0.1:$1"
+    status=$(curl -q --noproxy '*' -sS --max-time 5 --retry 12 --retry-delay 2 \
+        --retry-connrefused --retry-max-time 45 -o /dev/null -w '%{http_code}' \
+        "http://127.0.0.1:$1")
+    [ "$status" = 200 ] || { echo "Shells $1 returned HTTP $status" >&2; exit 1; }
 }
 check 3300/
 check 3300/favicon.svg
-check 8300/ready
+check 8400/ready
 for resource in me account transactions pockets beneficiaries funding-sources cards notifications; do
-    check "8300/api/v1/$resource"
+    check "8400/api/v1/$resource"
 done

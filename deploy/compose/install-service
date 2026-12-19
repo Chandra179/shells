@@ -3,8 +3,33 @@ set -eu
 cd "$(dirname "$0")/../.."
 [ "$PWD" = "$HOME/work/shells" ] || { echo "Expected $HOME/work/shells" >&2; exit 1; }
 [ "$(id -u)" != 0 ] || { echo "Run as the deployment user" >&2; exit 1; }
-deploy/compose/production build web
-deploy/compose/production build api
+revision=$(git rev-parse --verify HEAD)
+auth="$HOME/.config/containers/auth.json"
+if [ -s "$auth" ]; then export REGISTRY_AUTH_FILE="$auth"; fi
+
+# A failed probe may cause cron to run this installer again. Reuse the
+# verified images and avoid restarting containers already on this revision.
+running=yes
+for part in api web; do
+    image="ghcr.io/chandra179/shells-$part:$revision"
+    if ! podman image exists "$image"; then
+        timeout -k 10 180 podman pull --retry=1 "$image"
+    fi
+    actual=$(podman image inspect --format '{{ index .Labels "org.opencontainers.image.revision" }}' "$image")
+    [ "$actual" = "$revision" ] || { echo "Unexpected $part revision" >&2; exit 1; }
+    expected=$(podman image inspect --format '{{.Id}}' "$image")
+    live=$(podman container inspect --format '{{.Image}} {{.State.Running}}' "shells_${part}_1" 2>/dev/null || :)
+    if [ "$live" != "$expected true" ]; then running=no; fi
+done
+
+if [ "$running" = yes ] && systemctl --user is-active --quiet shells.service; then
+    exec sh deploy/compose/check-service
+fi
+
+# Only switch after both images have passed revision checks.
+for part in api web; do
+    podman tag "ghcr.io/chandra179/shells-$part:$revision" "localhost/shells_$part:latest"
+done
 install -Dm644 deploy/compose/shells.service "$HOME/.config/systemd/user/shells.service"
 systemctl --user daemon-reload
 systemctl --user enable shells.service

@@ -1,0 +1,41 @@
+#!/bin/sh
+# Exercise retries without contacting the registry or the host service manager.
+set -eu
+cd "$(dirname "$0")"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export HOME="$tmp" PATH="$tmp/bin:$PATH"
+mkdir -p "$HOME/work/shells/deploy/compose" "$tmp/bin"
+cp check-service install-service shells.service "$HOME/work/shells/deploy/compose/"
+if grep -Eq '^[[:space:]]*build:' compose.yaml; then exit 1; fi
+grep -q '127.0.0.1:8400:8080' compose.yaml
+cat > "$tmp/bin/mock" <<'EOF'
+#!/bin/sh
+echo "${0##*/} $*" >> "$HOME/events"
+case "${0##*/} $*" in
+    "git rev-parse"*) echo revision ;;
+    "podman image exists"*) test -f "$HOME/cached" ;;
+    "podman pull"*) test -z "${DENIED:-}" ;;
+    "podman image inspect"*Labels*) echo revision ;;
+    "podman image inspect"*) echo imageid ;;
+    "podman container inspect"*) echo "imageid true" ;;
+    "systemctl --user is-active"*) test -f "$HOME/cached" ;;
+    "systemctl "*|"podman tag "*) ;;
+    "curl "*8400/api/v1/me) echo "${STATUS:-200}" ;;
+    "curl "*8400/*|"curl "*3300/*) echo 200 ;;
+    *) exit 1 ;;
+esac
+EOF
+chmod +x "$tmp/bin/mock"
+for tool in git podman systemctl curl; do ln -s mock "$tmp/bin/$tool"; done
+cd "$HOME/work/shells"
+if DENIED=yes sh deploy/compose/install-service; then exit 1; fi
+if grep -Eq '^(podman tag|systemctl)' "$HOME/events"; then exit 1; fi
+sh deploy/compose/install-service
+test "$(grep -c '^systemctl --user restart' "$HOME/events")" = 1
+test "$(grep -c '^curl .*8400/api/v1/' "$HOME/events")" = 8
+touch "$HOME/cached"
+: > "$HOME/events"
+if STATUS=403 sh deploy/compose/install-service; then exit 1; fi
+sh deploy/compose/install-service
+if grep -Eq 'build|podman (pull|tag)|systemctl --user restart' "$HOME/events"; then exit 1; fi
