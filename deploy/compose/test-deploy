@@ -18,10 +18,12 @@ case "${0##*/} $*" in
     "podman pull"*) test -z "${DENIED:-}" ;;
     "podman image inspect"*Labels*) echo revision ;;
     "podman image inspect"*) echo imageid ;;
-    "podman container inspect"*) echo "imageid true" ;;
+    "podman container inspect"*Running*) echo "imageid true" ;;
+    "podman container inspect"*api_1) echo old-api ;;
+    "podman container inspect"*web_1) echo old-web ;;
     "systemctl --user is-active"*) test -f "$HOME/cached" ;;
     "systemctl "*|"podman tag "*) ;;
-    "curl "*8400/api/v1/me) echo "${STATUS:-200}" ;;
+    "curl "*8400/api/v1/me) if [ "${RECOVER:-}" = yes ] && grep -q "tag old-web" "$HOME/events"; then echo 200; else echo "${STATUS:-200}"; fi ;;
     "curl "*--retry-all-errors*8400/*|"curl "*--retry-all-errors*3300/*) echo 200 ;;
     *) exit 1 ;;
 esac
@@ -34,6 +36,11 @@ if grep -Eq '^(podman tag|systemctl)' "$HOME/events"; then exit 1; fi
 sh deploy/compose/install-service
 test "$(grep -c '^systemctl --user restart' "$HOME/events")" = 1
 test "$(grep -c '^curl .*8400/api/v1/' "$HOME/events")" = 8
+: > "$HOME/events"
+if RECOVER=yes STATUS=403 sh deploy/compose/install-service; then exit 1; fi
+grep -qx 'podman tag old-api localhost/shells_api:latest' "$HOME/events"
+grep -qx 'podman tag old-web localhost/shells_web:latest' "$HOME/events"
+test "$(grep -c '^systemctl --user restart' "$HOME/events")" = 2
 touch "$HOME/cached"
 : > "$HOME/events"
 if STATUS=403 sh deploy/compose/install-service; then exit 1; fi
