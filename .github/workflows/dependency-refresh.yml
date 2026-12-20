@@ -3,7 +3,7 @@ on:
   push:
     branches: [ci/shells-refresh-0f0ab77]
 permissions:
-  contents: write
+  contents: read
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -11,45 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 7508ac84d4ff31a3a836be6fb464caab16109114
+          ref: 12ba1e40b5b055f0f8fd5f60d8c6d1405925f600
           persist-credentials: false
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
         with:
           go-version: '1.27.5'
           cache: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24.x'
-      - name: Verify native Metro asset loading
-        working-directory: apps/mobile
+      - name: Verify module advisory metadata
+        working-directory: apps/api
         run: |
-          npm pkg delete overrides.image-size
-          npm pkg set overrides.metro=0.84.6
-          npm install --no-audit --ignore-scripts
-          npm view metro@0.84.6 dependencies.image-size
-          npm view metro@0.85.0 dependencies.image-size
-          npm view image-size@1 version | tail -4
-          npm audit
-          npm ci --no-audit --ignore-scripts
-          npm test
-          npm run typecheck
-          ./node_modules/.bin/vite build
-          npm view metro version
-          npm view metro@0.84 version
-          sed -n '164,181p' node_modules/metro/src/Assets.js
-          node <<'JS'
-          const assets=require('./node_modules/metro/src/Assets.js')
-          console.log(Object.keys(assets))
-          const data=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
-          const size=assets.getAssetSize('png',data,'pixel.png')
-          if(size.width!==1) throw Error('Bad asset size')
-          require('fs').writeFileSync('pixel.png',data)
-          assets.getAssetData(require('path').resolve('pixel.png'),'pixel.png',[],null,'/assets').then(a=>{if(a.width!==1)throw Error('Bad file dimensions')})
-          JS
-      - name: Record verified lockfile
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git add -u apps/mobile
-          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "fix: use Metro compatible with patched image-size"
-          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/ci/shells-candidate-${{ github.run_id }}
+          go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -show verbose ./... > "$RUNNER_TEMP/results"
+          grep -E 'Vulnerability #|Found in:|Fixed in:' "$RUNNER_TEMP/results" || true
