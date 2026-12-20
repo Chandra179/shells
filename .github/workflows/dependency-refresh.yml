@@ -34,4 +34,6 @@ jobs:
           const data=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
           const size=assets.getAssetSize('png',data,'pixel.png')
           if(size.width!==1) throw Error('Bad asset size')
+          require('fs').writeFileSync('pixel.png',data)
+          assets.getAssetData(require('path').resolve('pixel.png'),'pixel.png',[],null,'/assets').then(a=>{if(a.width!==1)throw Error('Bad file dimensions')})
           JS
