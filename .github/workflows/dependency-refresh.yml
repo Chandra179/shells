@@ -3,7 +3,7 @@ on:
   push:
     branches: [ci/shells-refresh-0f0ab77]
 permissions:
-  contents: read
+  contents: write
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -23,7 +23,15 @@ jobs:
       - name: Verify native Metro asset loading
         working-directory: apps/mobile
         run: |
-          npm ci --no-audit --ignore-scripts
+          npm pkg set overrides.metro=0.84.6
+          npm install --no-audit --ignore-scripts
+          npm view metro@0.84.6 dependencies.image-size
+          npm view metro@0.85.0 dependencies.image-size
+          npm view image-size@1 version | tail -4
+          npm audit
+          npm test
+          npm run typecheck
+          ./node_modules/.bin/vite build
           npm view metro version
           npm view metro@0.84 version
           node -e 'console.log(Object.keys(require("image-size")))'
@@ -37,3 +45,10 @@ jobs:
           require('fs').writeFileSync('pixel.png',data)
           assets.getAssetData(require('path').resolve('pixel.png'),'pixel.png',[],null,'/assets').then(a=>{if(a.width!==1)throw Error('Bad file dimensions')})
           JS
+      - name: Record verified lockfile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -u apps/mobile
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "fix: use Metro compatible with patched image-size"
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/ci/shells-candidate-${{ github.run_id }}
