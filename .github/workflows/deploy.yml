@@ -37,8 +37,16 @@ jobs:
           python3 -c 'import ipaddress,os,sys; sys.exit(ipaddress.ip_address(os.environ["HOST"]) not in ipaddress.ip_network("100.64.0.0/10"))'
           [[ "$HOST_KEY" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+$ ]]
           printf '%s %s\n' "$HOST" "$HOST_KEY" > "$dir/known_hosts"
-          printf '%s\n' "$KEY" > "$dir/key"
+          if [[ -z "$KEY" ]]; then
+            echo "::error::Missing SHELLS_DEPLOY_KEY in production"
+            exit 1
+          fi
+          printf '%s\n' "$KEY" | tr -d '\r' > "$dir/key"
           unset KEY
+          if ! ssh-keygen -y -P '' -f "$dir/key" >/dev/null 2>&1; then
+            echo "::error::Invalid production SSH key"
+            exit 1
+          fi
           for delay in 15 45 90 0; do
             rc=0
             ssh -F /dev/null -T -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
