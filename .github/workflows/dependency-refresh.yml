@@ -45,7 +45,7 @@ jobs:
               start = s.index('  // Falls back to the first pocket') if screen == 'PocketDetail' else s.index('  const pocket = getPocket')
               end = s.index(';',s.index('const pocket = getPocket',start))+1
               guard = '''  const pocket = getPocket(route.params.pocketId);
-            if (!pocket) return <Button title="Go back" onPress={() => navigation.goBack()} />;'''
+            if (!pocket) return <Button label="Go back" onPress={() => navigation.goBack()} />;'''
               if screen == 'EditPocket':
                   s=s.replace('getPocket, listPockets, updatePocket','getPocket, updatePocket')
                   start=s.index('  const pocket = getPocket')
@@ -72,7 +72,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -u apps/mobile\n          git diff --cached --shortstat
+          git add -u apps/mobile
+          git diff --cached --shortstat
           git diff --cached -- apps/mobile/package.json
           git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "fix: refresh Shells mobile and Go dependencies"
           git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/ci/shells-candidate-${{ github.run_id }}
