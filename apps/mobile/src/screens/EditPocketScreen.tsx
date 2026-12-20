@@ -7,7 +7,7 @@ import type { RootStackParamList } from "@/navigation/types";
 import { colors } from "../theme/colors";
 import { IconChevronLeft, IconPocket } from "../components/icons";
 import Button from "../components/Button";
-import { getPocket, listPockets, updatePocket } from "@/data";
+import { getPocket, updatePocket } from "@/data";
 import { useInvalidateData } from "@/data/queries";
 import { formatDateInput, parseDateInput } from "@/utils/dateInput";
 import { t } from "@/i18n";
@@ -31,7 +31,12 @@ function formatRupiahInput(digits: string) {
 // name/goal which are always required, so it's validated separately from
 // `isValid` rather than blocking Save if it's blank.
 export default function EditPocketScreen({ navigation, route }: Props) {
-  const pocket = getPocket(route.params.pocketId) ?? listPockets()[0];
+  const pocket = getPocket(route.params.pocketId);
+  if (!pocket) return <Button label="Go back" onPress={() => navigation.goBack()} />;
+  return <PocketEditor key={pocket.id} navigation={navigation} pocket={pocket} />;
+}
+
+function PocketEditor({ navigation, pocket }: Pick<Props, "navigation"> & { pocket: NonNullable<ReturnType<typeof getPocket>> }) {
   const [name, setName] = useState(pocket.name);
   const [goalDigits, setGoalDigits] = useState(String(Math.floor(pocket.targetMinor / 100)));
   const [autoSaveDigits, setAutoSaveDigits] = useState(

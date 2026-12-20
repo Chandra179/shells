@@ -1,4 +1,4 @@
-import { fileURLToPath } from "node:url";
+import { URL, fileURLToPath } from "node:url";
 // vitest/config's defineConfig (not plain "vite") — its type merges in the
 // `test` block below and, more importantly here, its config-file loader
 // handles this project's CJS-by-default package.json (no "type": "module")

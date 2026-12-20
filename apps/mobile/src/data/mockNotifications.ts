@@ -33,7 +33,7 @@ const READ_POCKET_NOTIF_IDS = new Set<string>();
 // non-evaluative.
 function generatePocketNotifications(): Notification[] {
   return listPockets()
-    .map((pocket) => {
+    .map((pocket): Notification | null => {
       const status = getPocketPaceStatus(pocket);
       if (status === "funded" || status === "no-target") return null;
       const pct = pocket.targetMinor > 0 ? Math.round((pocket.savedMinor / pocket.targetMinor) * 100) : 0;
