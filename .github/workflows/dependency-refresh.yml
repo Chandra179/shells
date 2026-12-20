@@ -23,18 +23,19 @@ jobs:
       - name: Verify native Metro asset loading
         working-directory: apps/mobile
         run: |
+          npm pkg delete overrides.image-size
           npm pkg set overrides.metro=0.84.6
           npm install --no-audit --ignore-scripts
           npm view metro@0.84.6 dependencies.image-size
           npm view metro@0.85.0 dependencies.image-size
           npm view image-size@1 version | tail -4
           npm audit
+          npm ci --no-audit --ignore-scripts
           npm test
           npm run typecheck
           ./node_modules/.bin/vite build
           npm view metro version
           npm view metro@0.84 version
-          node -e 'console.log(Object.keys(require("image-size")))'
           sed -n '164,181p' node_modules/metro/src/Assets.js
           node <<'JS'
           const assets=require('./node_modules/metro/src/Assets.js')
