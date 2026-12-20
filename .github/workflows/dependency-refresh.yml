@@ -1,0 +1,61 @@
+name: Verify dependency refresh
+on:
+  push:
+    branches: [ci/shells-refresh-0f0ab77]
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 0f0ab77f51b227d9f0fc2aa73da4f44a6d4c11e6
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.x'
+      - name: Resolve mobile
+        working-directory: apps/mobile
+        run: |
+          npm pkg set devDependencies.vitest=5.1.2 devDependencies.@react-native-community/cli=20.2.0 devDependencies.@react-native-community/cli-platform-ios=20.2.0 devDependencies.@react-native-community/cli-platform-android=20.2.0
+          npm pkg set overrides.css-what=8.1.0 overrides.decode-uri-component=0.5.1
+          npm install --ignore-scripts --package-lock-only --no-audit
+          npm audit fix --ignore-scripts --package-lock-only --audit-level=high
+      - name: Refresh Go
+        if: always()
+        run: |
+          (cd apps/api && go mod tidy)
+          cd server
+          go get go.opentelemetry.io/otel/trace@v1.47.0 github.com/klauspost/compress@v1.20.2 golang.org/x/net@v0.64.0 google.golang.org/grpc@v1.83.2
+          go mod tidy
+          go mod vendor
+      - name: Stage reviewed paths on a candidate branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add apps/api/go.{mod,sum} server/go.{mod,sum} server/vendor apps/mobile/package{,-lock}.json
+          git diff --cached --shortstat
+          git diff --cached -- apps/api/go.mod server/go.mod apps/mobile/package.json
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "fix: refresh Shells mobile and Go dependencies"
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/ci/shells-candidate-${{ github.run_id }}
+      - name: Test mobile
+        if: always()
+        working-directory: apps/mobile
+        run: |
+          npm ci --no-audit --ignore-scripts
+          npm test
+          npm run typecheck
+          ./node_modules/.bin/vite build
+      - name: Verify Go
+        if: always()
+        run: |
+          for dir in apps/api server; do
+            (cd "$dir" && go build ./... && go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...)
+          done
