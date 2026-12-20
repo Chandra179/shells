@@ -1,6 +1,4 @@
-# Digital Bank (side project)
-
-![solid bank](solid-bank.png)
+# Digital Bank
 
 # Solid Bank
 
