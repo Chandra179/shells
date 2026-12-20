@@ -23,7 +23,7 @@ jobs:
       - name: Resolve mobile
         working-directory: apps/mobile
         run: |
-          npm pkg set overrides.decode-uri-component=0.5.1 overrides.glob=^14.0.6
+          npm pkg set overrides.decode-uri-component=0.5.1 overrides.glob=^14.0.6 overrides.image-size=^2.0.3
           npm install --save-dev @types/react-native-web --ignore-scripts --no-audit
           npm update metro image-size --ignore-scripts --package-lock-only --no-audit
           npm audit fix --package-lock-only --ignore-scripts
@@ -32,7 +32,7 @@ jobs:
         working-directory: apps/mobile
         run: |
           sed -i 's/import { fileURLToPath }/import { URL, fileURLToPath }/' vite.config.ts vitest.config.ts
-          sed -i 's/const names = match\[1\]/const names = match[1]!/' vite.config.ts
+          sed -i 's/const entries = match\[1\]/const entries = match[1]!/' vite.config.ts
           sed -i '1i import { URL } from "node:url";' src/data/setupTests.ts
           sed -i '1i /// <reference lib="dom" />' src/web/index.tsx
           sed -i 's/\.map((pocket) => {/\.map((pocket): Notification | null => {/' src/data/mockNotifications.ts
@@ -44,8 +44,9 @@ jobs:
               s = p.read_text()
               start = s.index('  // Falls back to the first pocket') if screen == 'PocketDetail' else s.index('  const pocket = getPocket')
               end = s.index(';',s.index('const pocket = getPocket',start))+1
-              guard = '''  const pocket = getPocket(route.params.pocketId);
-            if (!pocket) return <Button label="Go back" onPress={() => navigation.goBack()} />;'''
+              guard = '''  const selected = getPocket(route.params.pocketId);
+            if (!selected) return <Button label="Go back" onPress={() => navigation.goBack()} />;
+            const pocket = selected;'''
               if screen == 'EditPocket':
                   s=s.replace('getPocket, listPockets, updatePocket','getPocket, updatePocket')
                   start=s.index('  const pocket = getPocket')
@@ -66,6 +67,9 @@ jobs:
         working-directory: apps/mobile
         run: |
           npm ls image-size
+          grep -in "imageSize\\|image-size" node_modules/metro/src/Assets.js
+          npm view metro@latest dependencies.image-size
+          npm view image-size version
           ./node_modules/.bin/vite build
       - name: Stage reviewed paths on a candidate branch
         if: always()
