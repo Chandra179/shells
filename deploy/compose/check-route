@@ -1,0 +1,9 @@
+#!/bin/sh
+# Verify the shared Caddy listener from the VPS without printing demo data.
+set -eu
+for path in / /favicon.svg /api/v1/me; do
+    status=$(curl -q --noproxy '*' -sS --max-time 8 -o /dev/null -w '%{http_code}' \
+        -H 'Host: shells.chan179.com' "http://127.0.0.1:8080$path")
+    echo "Shells Caddy $path HTTP $status"
+    [ "$status" = 200 ] || exit 1
+done

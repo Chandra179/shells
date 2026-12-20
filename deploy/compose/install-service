@@ -23,7 +23,8 @@ for part in api web; do
 done
 
 if [ "$running" = yes ] && systemctl --user is-active --quiet shells.service; then
-    exec sh deploy/compose/check-service
+    sh deploy/compose/check-service
+    exec sh deploy/compose/check-route
 fi
 
 # Capture the actual running pair before changing either tag.
@@ -45,3 +46,5 @@ if ! activate "ghcr.io/chandra179/shells-api:$revision" "ghcr.io/chandra179/shel
     fi
     exit 1
 fi
+# A routing failure is independent of the image pair. Report it without rolling back.
+sh deploy/compose/check-route

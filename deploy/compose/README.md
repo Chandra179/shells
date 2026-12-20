@@ -19,7 +19,7 @@ For private packages, grant the deployment account read access to both
 packages and authenticate once with a read-only package token using
 `podman login --authfile "$HOME/.config/containers/auth.json" ghcr.io`.
 Keep the auth file private. A missing image or failed login leaves the
-running service alone. The shared runner retries with backoff.
+running service alone. Cron retries with backoff while it manages Shells.
 
 ```sh
 cd ~/work/shells
@@ -34,9 +34,19 @@ curl -fsS -H 'Host: shells.chan179.com' http://127.0.0.1:8080/api/v1/me
 curl -fsS -H 'Host: shells.chan179.com' http://127.0.0.1:8080/favicon.svg
 ```
 
-After the executable installer is on Shells main, refresh the shared runner
-with `sh ~/work/infra/scripts/install-deploy-cron.sh`. It checks clean main
-checkouts and deploys each new commit.
+## GitHub Actions deployment
+
+The Shells images workflow publishes both images, then joins Tailscale with
+GitHub OIDC in the production environment. The restricted SSH command accepts
+only the current main SHA. After checking the containers, the installer checks
+the web and API paths through Caddy. Configure the route before deployment.
+A failed route check leaves healthy containers running.
+
+For a manual retry, run Shells images on main with the redeploy input enabled.
+This reuses the published images. Compare container IDs and start times before
+and after the retry. Keep the shared cron installed during the pilot. The
+Shells exclusion marker in ~/.local/state/infra-deploy/shells.actions prevents
+cron from competing with Actions. Preserve the marker-aware runner.
 
 ## Cloudflare
 

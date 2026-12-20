@@ -6,7 +6,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp" PATH="$tmp/bin:$PATH"
 mkdir -p "$HOME/work/shells/deploy/compose" "$tmp/bin"
-cp check-service install-service shells.service "$HOME/work/shells/deploy/compose/"
+cp check-service check-route install-service shells.service "$HOME/work/shells/deploy/compose/"
 if grep -Eq '^[[:space:]]*build:' compose.yaml; then exit 1; fi
 grep -q '127.0.0.1:8400:8080' compose.yaml
 cat > "$tmp/bin/mock" <<'EOF'
@@ -23,6 +23,7 @@ case "${0##*/} $*" in
     "podman container inspect"*web_1) echo old-web ;;
     "systemctl --user is-active"*) test -f "$HOME/cached" ;;
     "systemctl "*|"podman tag "*) ;;
+    "curl "*"Host: shells.chan179.com http://127.0.0.1:8080/"*) echo "${ROUTE_STATUS:-200}" ;;
     "curl "*8400/api/v1/me) if [ "${RECOVER:-}" = yes ] && grep -q "tag old-web" "$HOME/events"; then echo 200; else echo "${STATUS:-200}"; fi ;;
     "curl "*--retry-all-errors*8400/*|"curl "*--retry-all-errors*3300/*) echo 200 ;;
     *) exit 1 ;;
@@ -46,3 +47,6 @@ touch "$HOME/cached"
 if STATUS=403 sh deploy/compose/install-service; then exit 1; fi
 sh deploy/compose/install-service
 if grep -Eq 'build|podman (pull|tag)|systemctl --user restart' "$HOME/events"; then exit 1; fi
+grep -q '8080/api/v1/me' "$HOME/events"
+if ROUTE_STATUS=404 sh deploy/compose/install-service; then exit 1; fi
+if grep -Eq 'podman (pull|tag)|systemctl --user restart' "$HOME/events"; then exit 1; fi
