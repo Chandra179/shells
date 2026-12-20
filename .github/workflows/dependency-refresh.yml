@@ -3,7 +3,7 @@ on:
   push:
     branches: [ci/shells-refresh-0f0ab77]
 permissions:
-  contents: read
+  contents: write
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -20,5 +20,17 @@ jobs:
       - name: Verify module advisory metadata
         working-directory: apps/api
         run: |
+          go get golang.org/x/oauth2@v0.27.0
+          go mod tidy
+          go test -short ./...
+          go build ./...
           go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -show verbose ./... > "$RUNNER_TEMP/results"
-          grep -E 'Vulnerability #|Found in:|Fixed in:' "$RUNNER_TEMP/results" || true
+          cat "$RUNNER_TEMP/results"
+      - name: Record verified API dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add apps/api/go.mod apps/api/go.sum
+          git diff --cached --stat
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "fix(api): update OAuth2 past the module advisory"
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/ci/shells-candidate-${{ github.run_id }}
