@@ -16,7 +16,7 @@ export type QrMerchant = {
   amountMinor?: number;
 };
 
-const MERCHANTS: QrMerchant[] = [
+const MERCHANTS: [QrMerchant, ...QrMerchant[]] = [
   { id: "merchant_1", name: "Kopi Kenangan - Sudirman", category: "Coffee Shop" },
   // Dynamic: a checkout-generated code for one specific Rp45.000 purchase —
   // skips AmountEntry entirely (see QrScanScreen).
@@ -25,5 +25,5 @@ const MERCHANTS: QrMerchant[] = [
 ];
 
 export function resolveMockQrCode(): QrMerchant {
-  return MERCHANTS[Math.floor(Math.random() * MERCHANTS.length)];
+  return MERCHANTS[Math.floor(Math.random() * MERCHANTS.length)] ?? MERCHANTS[0];
 }

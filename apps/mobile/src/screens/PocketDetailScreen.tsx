@@ -46,10 +46,9 @@ export default function PocketDetailScreen({ navigation, route }: Props) {
   }
   if (pocketsLoading || historyLoading || !pockets) return <LoadingState />;
 
-  // Falls back to the first pocket only as a defensive guard against a bad
-  // id ever reaching this screen — every real navigation call passes a
-  // known pocket id, so this shouldn't be reachable in practice.
-  const pocket = getPocket(route.params.pocketId) ?? pockets[0];
+  const selected = getPocket(route.params.pocketId);
+  if (!selected) return <Button label="Go back" onPress={() => navigation.goBack()} />;
+  const pocket = selected;
   const pct = pocket.targetMinor > 0 ? Math.min(1, pocket.savedMinor / pocket.targetMinor) : 0;
   const paceStatus = getPocketPaceStatus(pocket);
   const paceColor = pocketPaceColor(paceStatus);

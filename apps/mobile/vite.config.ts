@@ -1,4 +1,4 @@
-import { fileURLToPath } from "node:url";
+import { URL, fileURLToPath } from "node:url";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -25,7 +25,7 @@ function fixDeepCjsExports(): Plugin {
       if (!targetRe.test(id.replace(/\\/g, "/"))) return;
       const match = code.match(tailRe);
       if (!match) return;
-      const entries = match[1]
+      const entries = match[1]!
         .split(",")
         .map((entry) => entry.trim())
         .filter(Boolean)
