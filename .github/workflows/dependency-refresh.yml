@@ -23,8 +23,8 @@ jobs:
       - name: Resolve mobile
         working-directory: apps/mobile
         run: |
-          npm pkg set devDependencies.vitest=5.1.2 devDependencies.@react-native-community/cli=20.2.0 devDependencies.@react-native-community/cli-platform-ios=20.2.0 devDependencies.@react-native-community/cli-platform-android=20.2.0
-          npm pkg set overrides.css-what=8.1.0 overrides.decode-uri-component=0.5.1
+          npm pkg set devDependencies.@types/node=24.13.4 devDependencies.vitest=5.1.2 devDependencies.@react-native-community/cli=20.2.0 devDependencies.@react-native-community/cli-platform-ios=20.2.0 devDependencies.@react-native-community/cli-platform-android=20.2.0
+          npm pkg set overrides.css-what=8.1.0 overrides.decode-uri-component=latest
           npm install --ignore-scripts --package-lock-only --no-audit
           npm audit fix --ignore-scripts --package-lock-only --audit-level=high
       - name: Refresh Go
@@ -35,6 +35,8 @@ jobs:
           go get go.opentelemetry.io/otel/trace@v1.47.0 github.com/klauspost/compress@v1.20.2 golang.org/x/net@v0.64.0 google.golang.org/grpc@v1.83.2
           go mod tidy
           go mod vendor
+          # Third-party AppVeyor configuration is not used by the Go build.
+          rm -f vendor/github.com/go-openapi/spec/appveyor.yml
       - name: Stage reviewed paths on a candidate branch
         if: always()
         env:
