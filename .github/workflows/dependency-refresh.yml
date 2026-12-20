@@ -3,7 +3,7 @@ on:
   push:
     branches: [ci/shells-refresh-0f0ab77]
 permissions:
-  contents: write
+  contents: read
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: e21145b382a8c90f7ef44959630359efd3389267
+          ref: 7508ac84d4ff31a3a836be6fb464caab16109114
           persist-credentials: false
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
         with:
@@ -20,64 +20,18 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.x'
-      - name: Resolve mobile
+      - name: Verify native Metro asset loading
         working-directory: apps/mobile
         run: |
-          npm pkg set overrides.decode-uri-component=0.5.1 overrides.glob=^14.0.6 overrides.image-size=^2.0.3
-          npm install --save-dev @types/react-native-web --ignore-scripts --no-audit
-          npm update metro image-size --ignore-scripts --package-lock-only --no-audit
-          npm audit fix --package-lock-only --ignore-scripts
-      - name: Check mobile types
-        if: always()
-        working-directory: apps/mobile
-        run: |
-          sed -i 's/import { fileURLToPath }/import { URL, fileURLToPath }/' vite.config.ts vitest.config.ts
-          sed -i 's/const entries = match\[1\]/const entries = match[1]!/' vite.config.ts
-          sed -i '1i import { URL } from "node:url";' src/data/setupTests.ts
-          sed -i '1i /// <reference lib="dom" />' src/web/index.tsx
-          sed -i 's/\.map((pocket) => {/\.map((pocket): Notification | null => {/' src/data/mockNotifications.ts
-          sed -i 's/const MERCHANTS: QrMerchant\[\]/const MERCHANTS: [QrMerchant, ...QrMerchant[]]/;s/ \* MERCHANTS.length)\];/ * MERCHANTS.length)] ?? MERCHANTS[0];/' src/data/mockMerchants.ts
-          python3 - <<'PY'
-          from pathlib import Path
-          for screen in ('PocketDetail', 'EditPocket'):
-              p = Path('src/screens/'+screen+'Screen.tsx')
-              s = p.read_text()
-              start = s.index('  // Falls back to the first pocket') if screen == 'PocketDetail' else s.index('  const pocket = getPocket')
-              end = s.index(';',s.index('const pocket = getPocket',start))+1
-              guard = '''  const selected = getPocket(route.params.pocketId);
-            if (!selected) return <Button label="Go back" onPress={() => navigation.goBack()} />;
-            const pocket = selected;'''
-              if screen == 'EditPocket':
-                  s=s.replace('getPocket, listPockets, updatePocket','getPocket, updatePocket')
-                  start=s.index('  const pocket = getPocket')
-                  end=s.index(';',start)+1
-                  guard += '''
-            return <PocketEditor key={pocket.id} navigation={navigation} pocket={pocket} />;
-          }
-
-          function PocketEditor({ navigation, pocket }: Pick<Props, "navigation"> & { pocket: NonNullable<ReturnType<typeof getPocket>> }) {'''
-              p.write_text(s[:start]+guard+s[end:])
-          PY
-          grep -A7 'type .*Props' src/components/Button.tsx || true
           npm ci --no-audit --ignore-scripts
-          npm test
-          npm run typecheck
-      - name: Build
-        if: always()
-        working-directory: apps/mobile
-        run: |
-          npm ls image-size
-          grep -in "imageSize\\|image-size" node_modules/metro/src/Assets.js
-          npm view metro@latest dependencies.image-size
-          npm view image-size version
-          ./node_modules/.bin/vite build
-      - name: Stage reviewed paths on a candidate branch
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git add -u apps/mobile
-          git diff --cached --shortstat
-          git diff --cached -- apps/mobile/package.json
-          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "fix: refresh Shells mobile and Go dependencies"
-          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/ci/shells-candidate-${{ github.run_id }}
+          npm view metro version
+          npm view metro@0.84 version
+          node -e 'console.log(Object.keys(require("image-size")))'
+          sed -n '164,181p' node_modules/metro/src/Assets.js
+          node <<'JS'
+          const assets=require('./node_modules/metro/src/Assets.js')
+          console.log(Object.keys(assets))
+          const data=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
+          const size=assets.getAssetSize('png',data,'pixel.png')
+          if(size.width!==1) throw Error('Bad asset size')
+          JS
