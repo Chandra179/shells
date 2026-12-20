@@ -44,9 +44,8 @@ A failed route check leaves healthy containers running.
 
 For a manual retry, run Shells images on main with the redeploy input enabled.
 This reuses the published images. Compare container IDs and start times before
-and after the retry. Keep the shared cron installed during the pilot. The
-Shells exclusion marker in ~/.local/state/infra-deploy/shells.actions prevents
-cron from competing with Actions. Preserve the marker-aware runner.
+and after the retry. Keep ~/.local/state/infra-deploy/shells.actions in
+place. The restricted deployment command checks this opt-in marker.
 
 ## Cloudflare
 
