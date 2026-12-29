@@ -19,17 +19,20 @@ For private packages, grant the deployment account read access to both
 packages and authenticate once with a read-only package token using
 `podman login --authfile "$HOME/.config/containers/auth.json" ghcr.io`.
 Keep the auth file private. A missing image or failed login leaves the
-running service alone. Cron retries with backoff while it manages Shells.
+running service alone.
+
+Validate [Full](https://github.com/Chandra179/full/tree/main/deploy/vps)
+and install the site before running the installer, which checks Caddy.
+Keep the public hostname behind Cloudflare Access.
 
 ```sh
-cd ~/work/shells
+cd ~/work/full &&
+make check-vps check-caddy &&
+sudo install -m 0644 deploy/vps/caddy/sites/shells.caddy /etc/caddy/sites/shells.caddy &&
+sudo -u caddy caddy validate --config /etc/caddy/Caddyfile &&
+sudo systemctl reload caddy &&
+cd ~/work/shells &&
 deploy/compose/install-service
-cd ~/work/infra
-sh tests/deploy-projects.sh
-caddy validate --config caddy/Caddyfile
-sudo install -m 0644 caddy/sites/shells.caddy /etc/caddy/sites/shells.caddy
-sudo caddy validate --config /etc/caddy/Caddyfile
-sudo systemctl reload caddy
 curl -fsS -H 'Host: shells.chan179.com' http://127.0.0.1:8080/api/v1/me
 curl -fsS -H 'Host: shells.chan179.com' http://127.0.0.1:8080/favicon.svg
 ```
@@ -57,4 +60,4 @@ private window, then verify the authenticated home screen and API.
 
 To withdraw the preview, remove only the Shells hostname and its DNS record,
 then run `systemctl --user disable --now shells.service`. Leave the shared
-tunnel running for Nadir and Paradis.
+tunnel running for the other sites.
