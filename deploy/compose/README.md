@@ -23,7 +23,6 @@ running service alone.
 
 Validate [Full](https://github.com/Chandra179/full/tree/main/deploy/vps)
 and install the site before running the installer, which checks Caddy.
-Keep the public hostname behind Cloudflare Access.
 
 ```sh
 cd ~/work/full &&
@@ -52,11 +51,10 @@ place. The restricted deployment command checks this opt-in marker.
 
 ## Cloudflare
 
-For a private preview, protect the entire hostname with an Access allow policy
-for the owner's email before publishing. Add `shells.chan179.com` to the existing
-`infra` tunnel with service `http://127.0.0.1:8080` and no Host override.
-Keep the other routes and final 404 fallback. Check the login prompt in a
-private window, then verify the authenticated home screen and API.
+Shells is a public demo. Use the existing `infra` tunnel route for
+`shells.chan179.com` to `http://127.0.0.1:8080` with no Host override.
+Keep `ENABLE_MOCK_API=true` and use fictional data only. Verify the home
+page and `/api/v1/me` without signing in.
 
 To withdraw the preview, remove only the Shells hostname and its DNS record,
 then run `systemctl --user disable --now shells.service`. Leave the shared
