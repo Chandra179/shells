@@ -1,11 +1,8 @@
-# Digital Bank
+# Shells
 
-# Solid Bank
-
-A React Native app backed by a Go modular monolith, integrating with a
-licensed BaaS partner (Brankas/Ayoconnect) rather than holding its own
-banking license. See `docs/` for the architecture decisions behind this
-setup.
+Shells is a local banking demo with fictional data. The mobile client
+uses `server/`. The separate `apps/api` project has its own development
+stack. See [the demo checks](deploy/compose/README.md).
 
 ## Run the mobile demo
 
@@ -20,7 +17,7 @@ Vite proxies `/api` to port 8080. For native builds, run `make server-run` and s
 `API_BASE_URL` in `apps/mobile/.env` to the server origin. Use
 `http://10.0.2.2:8080` on the Android emulator or `http://localhost:8080` on the iOS simulator.
 
-The [VPS preview](deploy/compose/README.md) and `make server-run` explicitly set
+The [local Compose preview](deploy/compose/README.md) and `make server-run` explicitly set
 `ENABLE_MOCK_API=true`. With any other value or no flag the mock routes are disabled.
 The mobile app loads eight GET endpoints under `/api/v1` in parallel
 at startup. Each returns HTTP 200 with [fixed JSON](server/internal/demo/).
@@ -49,7 +46,8 @@ server/      Go server for the mobile demo
 apps/
   api/       Go modular monolith (cmd/server, internal/<module>)
   mobile/    React Native + TypeScript + NativeWind app
-infra/       Podman Compose stack (Postgres + Traefik + api), deployment configs
+infra/       Local Postgres, Traefik and apps/api stack
+deploy/      Local mobile demo checks and Compose configuration
 docs/        architecture notes
 ```
 

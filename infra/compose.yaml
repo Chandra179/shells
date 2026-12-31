@@ -1,5 +1,4 @@
-# Local dev only. Production deploy (Fly.io/Railway/etc.) is a separate
-# concern — see infra/deploy/.
+# Local development for apps/api only.
 
 services:
   postgres:
@@ -10,7 +9,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: digital_bank
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -25,12 +24,10 @@ services:
     command:
       - "--providers.file.filename=/etc/traefik/dynamic.yaml"
       - "--entrypoints.web.address=:80"
-      # Local dev uses plain HTTP. Add the ACME/Let's Encrypt entrypoint
-      # here when you have a real domain for staging/production.
       - "--api.dashboard=true"
     ports:
-      - "8088:80" # Rootless Podman cannot bind privileged host ports by default.
-      - "8081:8080" # Traefik dashboard, dev only — do not expose in prod
+      - "127.0.0.1:8088:80" # Rootless Podman cannot bind privileged host ports by default.
+      - "127.0.0.1:8081:8080" # Traefik dashboard, dev only — do not expose in prod
     volumes:
       # Static file routing avoids depending on a Docker-compatible socket.
       - ./traefik-dynamic.yaml:/etc/traefik/dynamic.yaml:ro

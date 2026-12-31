@@ -4,22 +4,18 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-    inputs:
-      redeploy:
-        description: Deploy existing images for main without rebuilding
-        type: boolean
-        default: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: shells-images-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  validate:
-    if: github.event_name == 'pull_request'
+  images:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -28,22 +24,6 @@ jobs:
       - run: |
           python3 -m pip install PyYAML==6.0.3
           python3 deploy/compose/test-workflow.py
-
-  images:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || !inputs.redeploy)
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    permissions:
-      contents: read
-      packages: write
-    env:
-      API: ghcr.io/chandra179/shells-api:${{ github.sha }}
-      WEB: ghcr.io/chandra179/shells-web:${{ github.sha }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - run: sh deploy/compose/test-deploy
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - name: Define the two cached image builds
         run: |
@@ -73,86 +53,9 @@ jobs:
           files: docker-bake.hcl
           load: true
           set: |
-            api.tags=${{ env.API }}
-            web.tags=${{ env.WEB }}
-            *.labels.org.opencontainers.image.revision=${{ github.sha }}
-      - name: Test the pair before publishing
+            api.tags=localhost/shells_api:latest
+            web.tags=localhost/shells_web:latest
+      - name: Check the local demo pair
         run: |
-          docker tag "$API" localhost/shells_api:latest
-          docker tag "$WEB" localhost/shells_web:latest
           docker compose -p shells -f deploy/compose/compose.yaml up -d --no-build --pull never
           sh deploy/compose/check-service
-      - name: Publish tested images
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker push "$WEB" &
-          web_pid=$!
-          docker push "$API" &
-          api_pid=$!
-          result=0
-          wait "$web_pid" || result=1
-          wait "$api_pid" || result=1
-          exit "$result"
-
-  deploy:
-    needs: images
-    permissions:
-      id-token: write
-    if: >-
-      !cancelled() && github.repository == 'Chandra179/shells' &&
-      github.ref == 'refs/heads/main' &&
-      (needs.images.result == 'success' ||
-       (github.event_name == 'workflow_dispatch' && inputs.redeploy && needs.images.result == 'skipped'))
-    environment: production
-    concurrency:
-      group: shells-production
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    steps:
-      - name: Join the tailnet with GitHub OIDC
-        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
-        with:
-          oauth-client-id: ${{ vars.TS_CLIENT_ID }}
-          audience: ${{ vars.TS_AUDIENCE }}
-          tags: tag:ci-shells
-          use-cache: 'false'
-      - name: Activate the published revision and verify readiness
-        shell: bash
-        env:
-          HOST: ${{ vars.VPS_TS_IP }}
-          HOST_KEY: ${{ vars.VPS_HOST_KEY }}
-          SHELLS_SSH_KEY: ${{ secrets.SHELLS_DEPLOY_KEY }}
-        run: |
-          set -euo pipefail
-          umask 077
-          dir=$(mktemp -d)
-          trap 'rm -rf "$dir"' EXIT
-          python3 -c 'import ipaddress,os,sys; sys.exit(ipaddress.ip_address(os.environ["HOST"]) not in ipaddress.ip_network("100.64.0.0/10"))'
-          [[ "$HOST_KEY" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+$ ]]
-          printf '%s %s\n' "$HOST" "$HOST_KEY" > "$dir/known_hosts"
-          if [[ -z "$SHELLS_SSH_KEY" ]]; then
-            echo "::error::Missing SHELLS_DEPLOY_KEY in production"
-            exit 1
-          fi
-          printf '%s\n' "$SHELLS_SSH_KEY" | tr -d '\r' > "$dir/key"
-          unset SHELLS_SSH_KEY
-          if ! ssh-keygen -y -P '' -f "$dir/key" >/dev/null 2>&1; then
-            echo "::error::Invalid production SSH key"
-            exit 1
-          fi
-          for delay in 15 45 90 0; do
-            rc=0
-            ssh -F /dev/null -T -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
-              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \
-              -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=15 -o ServerAliveInterval=20 \
-              -o ServerAliveCountMax=3 "koala@$HOST" "$GITHUB_SHA" || rc=$?
-            case "$rc" in
-              0) exit 0 ;;
-              75|255) if (( delay == 0 )); then exit "$rc"; fi ;;
-              *) exit "$rc" ;;
-            esac
-            sleep "$delay"
-          done

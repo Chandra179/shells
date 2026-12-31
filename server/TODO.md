@@ -1,4 +1,10 @@
-# Production readiness checklist
+# Local demo and deferred production work
+
+- [ ] Verify the former VPS service, tunnel, DNS and deployment access are
+  inactive using [Full's retirement checks](https://github.com/Chandra179/full/blob/main/deploy/vps/operations.md#retired-applications).
+  Preserve SQLite and Badger data. Keep mock endpoints on loopback.
+
+## Deferred production checklist
 
 The modular-monolith architecture baseline is documented in
 [`docs/adr/0001-modular-monolith-production-boundaries.md`](docs/adr/0001-modular-monolith-production-boundaries.md).

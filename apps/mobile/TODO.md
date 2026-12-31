@@ -5,6 +5,12 @@ reachable from Welcome through onboarding, Home, Pockets, Transfer, QR Pay,
 Top Up, Cards, Profile, Notifications). Organized as: concrete issues, gaps
 against the SEA/Indonesia research docs, and new product ideas.
 
+## Local demo maintenance
+
+- [ ] Resolve the mobile lockfile advisories affecting SVG, CSS selection,
+  OpenAPI tooling and YAML parsing. Rerun the dependency audit, unit tests
+  and local demo checks after updating.
+
 ## Issues to fix
 
 - [x] **KTP scan / selfie screens overflowed the viewport on web.** The app

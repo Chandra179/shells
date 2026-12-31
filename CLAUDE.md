@@ -4,21 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A digital bank side project (solo dev): React Native mobile app backed by a Go
-modular monolith, integrating with a licensed BaaS partner (Brankas/Ayoconnect)
-rather than holding its own banking license. See `docs/architecture-decisions.md`
-for the reasoning behind most non-obvious choices below — check it before
-proposing a different stack/pattern (e.g. splitting into microservices,
-introducing Kubernetes, or a pnpm workspace) since those are deliberately
-deferred, not overlooked.
+Shells is a local demo. The mobile client uses the mock API under
+`server/`. Run `make run` for the demo. The older `apps/api` stack is
+separate. See [the README](README.md) for both development paths.
 
 ## Repo layout
 
 ```
+server/      Go mock API for the mobile demo (make run)
 apps/
   api/       Go modular monolith (cmd/server, internal/<module>)
   mobile/    React Native + TypeScript + NativeWind app
-infra/       Podman Compose stack (Postgres + Traefik + api), deployment configs
+infra/       Local Postgres, Traefik and apps/api stack
+deploy/      Local mobile demo checks and Compose configuration
 docs/        architecture notes
 ```
 

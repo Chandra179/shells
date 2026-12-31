@@ -1,61 +1,22 @@
-# Shells web preview
+# Local Shells preview
 
-The web build and Go API run under the deployment user's rootless Podman service.
-The shared Caddy listener on `127.0.0.1:8080` forwards `/api/v1/*` with the full
-path to port 8400 and serves the web app through port 3300. Jobs owns 8300. Both Shells ports bind to
-loopback. The API uses `APP_ENVIRONMENT=prd` and `ENABLE_MOCK_API=true`.
-The named volume holds the server's SQLite and Badger files. Mock data still
-resets on reload. Use fictional details for onboarding.
+[Full](https://github.com/Chandra179/full/blob/main/deploy/vps/deployments.md)
+retired the shared VPS demo. Actions builds and checks both images on the
+runner. It has no publication or production step. Preserve old host data
+and backups. Verify the installed service is stopped before updating
+a former VPS checkout, since its unit can reference the old launcher.
 
-## Install on the existing VPS
-
-Run from the deployment account with both updated checkouts in `~/work`.
-GitHub Actions builds the API and web images on main, checks both together
-and publishes them to GHCR tagged with the Git commit. The installer only
-pulls missing images and verifies both revision labels before switching.
-If the same pair is running, retries only repeat the health checks.
-
-For private packages, grant the deployment account read access to both
-packages and authenticate once with a read-only package token using
-`podman login --authfile "$HOME/.config/containers/auth.json" ghcr.io`.
-Keep the auth file private. A missing image or failed login leaves the
-running service alone.
-
-Validate [Full](https://github.com/Chandra179/full/tree/main/deploy/vps)
-and install the site before running the installer, which checks Caddy.
+For the mock demo use `make run` at the repository root. To reproduce the
+image check locally with Docker, run these commands from that same root.
 
 ```sh
-cd ~/work/full &&
-make check-vps check-caddy &&
-sudo install -m 0644 deploy/vps/caddy/sites/shells.caddy /etc/caddy/sites/shells.caddy &&
-sudo -u caddy caddy validate --config /etc/caddy/Caddyfile &&
-sudo systemctl reload caddy &&
-cd ~/work/shells &&
-deploy/compose/install-service
-curl -fsS -H 'Host: shells.chan179.com' http://127.0.0.1:8080/api/v1/me
-curl -fsS -H 'Host: shells.chan179.com' http://127.0.0.1:8080/favicon.svg
+docker build -t localhost/shells_api:latest -f infra/Dockerfile.server server
+docker build -t localhost/shells_web:latest -f apps/mobile/Containerfile apps/mobile
+docker compose -p shells-local -f deploy/compose/compose.yaml up -d --no-build --pull never
+sh deploy/compose/check-service
+docker compose -p shells-local -f deploy/compose/compose.yaml down
 ```
 
-## GitHub Actions deployment
-
-The Shells images workflow publishes both images, then joins Tailscale with
-GitHub OIDC in the production environment. The restricted SSH command accepts
-only the current main SHA. After checking the containers, the installer checks
-the web and API paths through Caddy. Configure the route before deployment.
-A failed route check leaves healthy containers running.
-
-For a manual retry, run Shells images on main with the redeploy input enabled.
-This reuses the published images. Compare container IDs and start times before
-and after the retry. Keep ~/.local/state/infra-deploy/shells.actions in
-place. The restricted deployment command checks this opt-in marker.
-
-## Cloudflare
-
-Shells is a public demo. Use the existing `infra` tunnel route for
-`shells.chan179.com` to `http://127.0.0.1:8080` with no Host override.
-Keep `ENABLE_MOCK_API=true` and use fictional data only. Verify the home
-page and `/api/v1/me` without signing in.
-
-To withdraw the preview, remove only the Shells hostname and its DNS record,
-then run `systemctl --user disable --now shells.service`. Leave the shared
-tunnel running for the other sites.
+The web page binds to loopback port 3300 and the mock API to 8400.
+Use fictional data. Reloading resets the demo. Compose preserves its
+SQLite and Badger volume when stopped.
